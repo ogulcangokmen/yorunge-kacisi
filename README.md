@@ -1,9 +1,38 @@
 # 🚀 Yörünge Kaçışı
 
-Tek dokunuşlu hyper-casual uzay oyunu. Gemi gezegenin etrafında döner. Ekrana dokununca iç ve dış yörünge arasında geçiş yaparsın. Göktaşlarından kaçıp yıldızları toplarsın, oyun giderek hızlanır.
+Tek dokunuşlu hyper-casual uzay oyunu. Gemi gezegenin etrafında döner. Ekrana dokununca iç ve dış yörünge arasında geçiş yaparsın.
 
-- Geçilen her göktaşı **+1**, her yıldız **+3** puan
-- Para kazanma: **ödüllü reklam** ("Reklam izle, devam et") ve **her 3 oyunda bir geçiş reklamı** (Google AdMob)
+## 🎮 Özellikler
+
+**Bölümler ve dünyalar:** Bölüm sınırı yok. Her bölümde hedef sayıda göktaşı geçince bölüm biter. Hız, sıklık ve hedef her bölümde artar. Her 10 bölüm yeni bir dünyadır ve yeni bir engel türü getirir:
+
+| Bölümler | Dünya | Yeni zorluk |
+|---|---|---|
+| 1–10 | Ay Kuşağı | Normal göktaşları |
+| 11–20 | Kızıl Çöl | 🟠 Sallanan göktaşları |
+| 21–30 | Buz Halkası | 🔵 Yörünge değiştiren göktaşları |
+| 31–40 | Karanlık Nebula | 🌫️ Sis: göktaşları geç görünür |
+| 41–50+ | Kaos Çekirdeği | Hepsi bir arada, çift engeller (50'den sonra temalar döner, zorluk artmaya devam eder) |
+
+**Bosslar (her 10. bölüm):** Mavi enerji kürelerini toplayarak boss'a vurursun.
+
+| Bölüm | Boss | Saldırı |
+|---|---|---|
+| 10 | Göktaşı Golemi | Kaya fırlatır (kırmızı çizgi uyarır) |
+| 20 | Kızıl Göz | Bulunduğun yörüngeyi yakar |
+| 30 | Buz Kraliçesi | Yörüngede dönen buz ışınları |
+| 40 | Kara Delik Lordu | Hepsi bir arada |
+| 50+ | Hepsi (döngü) | Bütün saldırılar, daha hızlı ve daha güçlü |
+
+**Özel ödüller:** Her boss'tan sonra büyük yıldız bonusu ve o boss'a özel kostüm. Kostümler bitince hazine sandığı verilir.
+
+**Kostümler (13 adet):** Yıldızla alınanlar (Neon, UFO, Roket, Avcı), **reklam izleyerek açılanlar** (Şeker 3 reklam, Hayalet 5 reklam), günlük ödül kostümü (Altın) ve boss kostümleri (Golem Avcısı, Kızıl Göz, Buz Kristali, Olay Ufku, gökkuşağı renkli Efsane).
+
+**Günlük ödül:** 7 günlük seri. Bir gün kaçırılırsa seri baştan başlar. 7. gün Altın Gemi kostümü verilir. Ödül reklam izlenerek 2 katına çıkar.
+
+**Reklamla kazanç noktaları:**
+- Ödüllü reklamlar: düşünce devam etme, bölüm bonusunu 2 katına çıkarma, günlük ödülü 2 katına çıkarma, kostüm açma
+- Geçiş reklamı: her 3 bölümde bir
 
 ## 📁 Dosyalar
 
