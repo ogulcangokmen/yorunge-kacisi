@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
+<title>Yörünge Kaçışı</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="oyun"></canvas>
+
+<div id="hud" class="gizli">
+  <div id="skor">0</div>
+  <div id="yildizSayac">★ <span id="yildiz">0</span></div>
+</div>
+
+<button id="sesBtn" aria-label="Ses aç/kapat">🔊</button>
+
+<div id="menu" class="ekran">
+  <h1>YÖRÜNGE<br><span>KAÇIŞI</span></h1>
+  <p class="ipucu">Yörünge değiştirmek için <b>dokun</b><br>Göktaşlarından kaç, yıldızları topla</p>
+  <button id="basla" class="btn ana">OYNA</button>
+  <p class="rekor">En iyi: <span id="menuRekor">0</span></p>
+</div>
+
+<div id="bitti" class="ekran gizli">
+  <h2>OYUN BİTTİ</h2>
+  <div class="sonuc">
+    <div><small>SKOR</small><b id="sonSkor">0</b></div>
+    <div><small>EN İYİ</small><b id="sonRekor">0</b></div>
+  </div>
+  <p id="yeniRekor" class="gizli">🎉 YENİ REKOR!</p>
+  <button id="devam" class="btn reklam">▶ Reklam izle, devam et</button>
+  <button id="tekrar" class="btn ana">TEKRAR OYNA</button>
+</div>
+
+<div id="reklamSahte" class="ekran gizli">
+  <p>Reklam oynatılıyor…</p>
+  <small>(Tarayıcıda test modu — telefonda gerçek AdMob reklamı çıkar)</small>
+</div>
+
+<script src="ads.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

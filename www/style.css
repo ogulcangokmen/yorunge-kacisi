@@ -1,0 +1,50 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #0b0820; color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.gizli { display: none !important; }
+
+#hud {
+  position: fixed; top: calc(env(safe-area-inset-top) + 18px); left: 0; right: 0;
+  text-align: center; pointer-events: none;
+}
+#skor { font-size: 64px; font-weight: 800; text-shadow: 0 4px 20px rgba(120, 200, 255, .5); }
+#yildizSayac { font-size: 18px; color: #ffd84d; margin-top: 2px; font-weight: 700; }
+
+#sesBtn {
+  position: fixed; top: calc(env(safe-area-inset-top) + 14px); right: 14px; z-index: 5;
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,.1); color: #fff; font-size: 20px;
+}
+
+.ekran {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; padding: 24px;
+  background: rgba(11, 8, 32, .55); text-align: center; z-index: 4;
+}
+h1 { font-size: 46px; line-height: 1; letter-spacing: 3px; font-weight: 900; }
+h1 span { color: #6fd3ff; }
+h2 { font-size: 34px; font-weight: 900; letter-spacing: 2px; }
+.ipucu { opacity: .8; line-height: 1.5; }
+.rekor { opacity: .7; }
+
+.btn {
+  border: none; border-radius: 40px; padding: 16px 40px; min-width: 240px;
+  font-size: 20px; font-weight: 800; color: #0b0820; cursor: pointer;
+  transition: transform .1s;
+}
+.btn:active { transform: scale(.95); }
+.btn.ana { background: linear-gradient(135deg, #6fd3ff, #8a7dff); }
+.btn.reklam { background: linear-gradient(135deg, #ffd84d, #ff9b4d); font-size: 17px; }
+
+.sonuc { display: flex; gap: 40px; }
+.sonuc div { display: flex; flex-direction: column; }
+.sonuc small { opacity: .6; letter-spacing: 2px; }
+.sonuc b { font-size: 44px; }
+#yeniRekor { color: #ffd84d; font-weight: 800; font-size: 20px; }
+#reklamSahte { background: #000; z-index: 10; }
