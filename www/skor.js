@@ -16,7 +16,7 @@ const Skor = (() => {
   function ekle(skor) {
     if (skor <= 0) return null;
     const liste = kisisel();
-    const kayit = { skor, tarih: new Date().toLocaleDateString('tr-TR') };
+    const kayit = { skor, tarih: new Date().toLocaleDateString(Dil.yerel) };
     liste.push(kayit);
     liste.sort((a, b) => b.skor - a.skor);
     const ilk10 = liste.slice(0, 10);
@@ -45,17 +45,17 @@ const Skor = (() => {
 
   // Google Play sıralama ekranını açar. Açamazsa açıklama metni döner.
   async function dunyaSiralamasi(tablo) {
-    if (!Tablo) return 'Dünya sıralaması telefondaki uygulamada çalışır.';
+    if (!Tablo) return t('dunya_tel');
     try {
       const d = await Tablo.durum();
-      if (!d.etkin) return 'Dünya sıralaması henüz yapılandırılmadı.';
+      if (!d.etkin) return t('dunya_ayarsiz');
       if (!d.girisYapildi) {
         const g = await Tablo.girisYap();
-        if (!g.girisYapildi) return 'Google Play Games\'e giriş yapılamadı.';
+        if (!g.girisYapildi) return t('dunya_giris');
       }
       await Tablo.tabloyuGoster({ tablo });
       return null;
-    } catch (e) { return 'Sıralama açılamadı: ' + (e?.message || e); }
+    } catch (e) { return t('dunya_hata', { h: e?.message || e }); }
   }
 
   return { kisisel, ekle, sil, enIyi, durum, gonder, dunyaSiralamasi };

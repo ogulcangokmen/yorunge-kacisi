@@ -4,125 +4,126 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0820">
-<title>Yörünge Kaçışı</title>
+<title>Yörünge Kaçışı · Orbit Escape</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Metinler dil.js içinde. data-t = düz metin, data-th = HTML içeren metin -->
 <canvas id="oyun"></canvas>
 
 <!-- Oyun içi gösterge -->
 <div id="hud" class="gizli">
-  <div id="hudBolum">BÖLÜM 1</div>
-  <div id="hudBar"><div id="hudDolu"></div><span id="hudYazi">0 / 12</span></div>
+  <div id="hudBolum"></div>
+  <div id="hudBar"><div id="hudDolu"></div><span id="hudYazi"></span></div>
   <div id="hudYildiz">★ <span id="yildiz">0</span></div>
 </div>
 
 <!-- Üst çubuk: cüzdan + ses -->
 <div id="cuzdan">★ <span id="cuzdanSayi">0</span></div>
-<button id="sesBtn" aria-label="Ses aç/kapat">🔊</button>
+<button id="sesBtn" aria-label="Ses / Sound">🔊</button>
 
 <!-- Ana menü -->
 <div id="menu" class="ekran">
-  <h1>YÖRÜNGE<br><span>KAÇIŞI</span></h1>
-  <p class="ipucu">Yörünge değiştirmek için <b>dokun</b></p>
-  <button id="basla" class="btn ana">▶ BÖLÜM <span id="menuBolum">1</span></button>
-  <button id="sonsuzBtn" class="btn ikincil">♾️ SONSUZ MOD <small>· En iyi: <span id="menuRekor">0</span></small></button>
+  <h1 data-th="baslik"></h1>
+  <p class="ipucu" data-th="menu_ipucu"></p>
+  <button id="basla" class="btn ana">▶ <span data-t="bolum_buyuk"></span> <span id="menuBolum">1</span></button>
+  <button id="sonsuzBtn" class="btn ikincil"><span data-t="sonsuz_mod"></span> <small>· <span data-t="en_iyi"></span>: <span id="menuRekor">0</span></small></button>
   <div class="menuSatir">
-    <button id="btnBolumler" class="btn kucuk">🗺️<br>Bölümler</button>
-    <button id="btnKostumler" class="btn kucuk">🚀<br>Kostümler</button>
-    <button id="btnGunluk" class="btn kucuk">🎁<br>Günlük<i id="gunlukNokta" class="nokta gizli"></i></button>
-    <button id="btnSkorlar" class="btn kucuk">🏆<br>Skorlar</button>
+    <button id="btnBolumler" class="btn kucuk">🗺️<br><span data-t="btn_bolumler"></span></button>
+    <button id="btnKostumler" class="btn kucuk">🚀<br><span data-t="btn_kostumler"></span></button>
+    <button id="btnGunluk" class="btn kucuk">🎁<br><span data-t="btn_gunluk"></span><i id="gunlukNokta" class="nokta gizli"></i></button>
+    <button id="btnSkorlar" class="btn kucuk">🏆<br><span data-t="btn_skorlar"></span></button>
   </div>
-  <button id="btnPremium" class="baglanti">🚫 Reklamları kaldır</button>
+  <div class="altSatir">
+    <button id="btnPremium" class="baglanti" data-t="reklam_kaldir"></button>
+    <button id="btnDil" class="baglanti" data-t="dil_degistir"></button>
+  </div>
 </div>
 
 <!-- Bölüm haritası -->
 <div id="bolumler" class="ekran kaydir gizli">
-  <div class="baslik"><button class="geri">←</button><h2>BÖLÜMLER</h2></div>
+  <div class="baslik"><button class="geri" aria-label="←">←</button><h2 data-t="bolumler_baslik"></h2></div>
   <div id="bolumListe"></div>
 </div>
 
 <!-- Kostüm mağazası -->
 <div id="kostumler" class="ekran kaydir gizli">
-  <div class="baslik"><button class="geri">←</button><h2>KOSTÜMLER</h2></div>
+  <div class="baslik"><button class="geri" aria-label="←">←</button><h2 data-t="kostumler_baslik"></h2></div>
   <div id="kostumListe" class="izgara"></div>
 </div>
 
 <!-- Günlük ödül -->
 <div id="gunluk" class="ekran gizli">
-  <div class="baslik"><button class="geri">←</button><h2>GÜNLÜK ÖDÜL</h2></div>
-  <p class="ipucu">Her gün gir, seriyi bozma! 7. gün özel kostüm.</p>
+  <div class="baslik"><button class="geri" aria-label="←">←</button><h2 data-t="gunluk_baslik"></h2></div>
+  <p class="ipucu" data-t="gunluk_ipucu"></p>
   <div id="gunListe"></div>
-  <button id="gunlukAl" class="btn ana">ÖDÜLÜ AL</button>
-  <button id="gunlukAl2" class="btn reklam">▶ Reklam izle, 2 KAT al</button>
+  <button id="gunlukAl" class="btn ana" data-t="odulu_al"></button>
+  <button id="gunlukAl2" class="btn reklam" data-t="gunluk_2kat"></button>
   <p id="gunlukBilgi" class="ipucu"></p>
 </div>
 
 <!-- Skor tablosu -->
 <div id="skorlar" class="ekran kaydir gizli">
-  <div class="baslik"><button class="geri">←</button><h2>SKOR TABLOSU</h2></div>
+  <div class="baslik"><button class="geri" aria-label="←">←</button><h2 data-t="skorlar_baslik"></h2></div>
   <div class="ozetSatir">
-    <div><small>EN YÜKSEK BÖLÜM</small><b id="skorBolum">1</b></div>
-    <div><small>SONSUZ MOD REKORU</small><b id="skorRekor">0</b></div>
+    <div><small data-t="en_yuksek_bolum"></small><b id="skorBolum">1</b></div>
+    <div><small data-t="sonsuz_rekor"></small><b id="skorRekor">0</b></div>
   </div>
-  <h3 class="altBaslik">Kişisel en iyi 10 (Sonsuz Mod)</h3>
+  <h3 class="altBaslik" data-t="kisisel_10"></h3>
   <ol id="skorListe"></ol>
-  <button id="dunyaSonsuz" class="btn ana">🌍 Dünya sıralaması: Sonsuz Mod</button>
-  <button id="dunyaBolum" class="btn ikincil">🌍 Dünya sıralaması: En yüksek bölüm</button>
+  <button id="dunyaSonsuz" class="btn ana" data-t="dunya_sonsuz"></button>
+  <button id="dunyaBolum" class="btn ikincil" data-t="dunya_bolum"></button>
   <p id="skorBilgi" class="ipucu"></p>
 </div>
 
 <!-- Reklamları kaldır -->
 <div id="premium" class="ekran gizli">
-  <div class="baslik"><button class="geri">←</button><h2>REKLAMSIZ</h2></div>
+  <div class="baslik"><button class="geri" aria-label="←">←</button><h2 data-t="premium_baslik"></h2></div>
   <div class="premiumKart">
     <div class="tac">👑</div>
-    <ul>
-      <li>🚫 Bölüm aralarındaki reklamlar tamamen kalkar</li>
-      <li>⭐ Hediye: <b>1000 yıldız</b></li>
-      <li>🚀 Özel kostüm: <b>Kraliyet</b></li>
-      <li>🎁 İstersen ödül için reklam izlemeye devam edebilirsin</li>
-    </ul>
+    <ul data-th="premium_liste"></ul>
   </div>
-  <button id="premiumAl" class="btn reklam">SATIN AL</button>
-  <button id="premiumGeri" class="baglanti">Satın alımı geri yükle</button>
+  <button id="premiumAl" class="btn reklam" data-t="satin_al"></button>
+  <button id="premiumGeri" class="baglanti" data-t="geri_yukle"></button>
   <p id="premiumBilgi" class="ipucu"></p>
 </div>
 
 <!-- Bölüm başarısız -->
 <div id="bitti" class="ekran gizli">
-  <h2>DÜŞTÜN!</h2>
+  <h2 data-t="dustun"></h2>
   <div id="sonsuzSonuc" class="sonuc gizli">
-    <div><small>SKOR</small><b id="sonSkor">0</b></div>
-    <div><small>EN İYİ</small><b id="sonRekor">0</b></div>
+    <div><small data-t="skor_buyuk"></small><b id="sonSkor">0</b></div>
+    <div><small data-t="en_iyi_buyuk"></small><b id="sonRekor">0</b></div>
   </div>
-  <p id="yeniRekor" class="rekorYazi gizli">🎉 YENİ REKOR!</p>
+  <p id="yeniRekor" class="rekorYazi gizli" data-t="yeni_rekor"></p>
   <p id="bittiBilgi" class="ipucu"></p>
-  <button id="devam" class="btn reklam">▶ Reklam izle, devam et</button>
-  <button id="tekrar" class="btn ana">TEKRAR DENE</button>
-  <button class="btn ikincil menuDon">Menü</button>
+  <button id="devam" class="btn reklam" data-t="devam_reklam"></button>
+  <button id="tekrar" class="btn ana" data-t="tekrar_dene"></button>
+  <button class="btn ikincil menuDon" data-t="menu"></button>
 </div>
 
 <!-- Bölüm tamamlandı -->
 <div id="tamam" class="ekran gizli">
-  <h2 id="tamamBaslik">BÖLÜM TAMAM!</h2>
+  <h2 id="tamamBaslik"></h2>
   <div id="ozelOdul" class="ozel gizli"></div>
   <div class="sonuc">
-    <div><small>TOPLANAN</small><b>★ <span id="tamamTopla">0</span></b></div>
-    <div><small>BONUS</small><b>★ <span id="tamamBonus">0</span></b></div>
+    <div><small data-t="toplanan"></small><b>★ <span id="tamamTopla">0</span></b></div>
+    <div><small data-t="bonus"></small><b>★ <span id="tamamBonus">0</span></b></div>
   </div>
-  <button id="ikiKat" class="btn reklam">▶ Reklam izle, bonusu 2 KAT al</button>
-  <button id="sonraki" class="btn ana">SONRAKİ BÖLÜM</button>
-  <button class="btn ikincil menuDon">Menü</button>
+  <button id="ikiKat" class="btn reklam" data-t="iki_kat"></button>
+  <button id="sonraki" class="btn ana" data-t="sonraki"></button>
+  <button class="btn ikincil menuDon" data-t="menu"></button>
 </div>
 
 <div id="reklamSahte" class="ekran gizli">
-  <p>Reklam oynatılıyor…</p>
-  <small>(Tarayıcıda test modu — telefonda gerçek AdMob reklamı çıkar)</small>
+  <p data-t="reklam_oynatiliyor"></p>
+  <small data-t="reklam_test"></small>
 </div>
 
 <div id="toast" class="gizli"></div>
 
+<script src="dil.js"></script>
+<script>Dil.uygula();</script>
 <script src="ads.js"></script>
 <script src="satin.js"></script>
 <script src="skor.js"></script>

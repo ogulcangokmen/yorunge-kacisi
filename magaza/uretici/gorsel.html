@@ -72,7 +72,12 @@ function simgeSahne(S, onPlan) {
   yildiz(cx + Math.cos(a + 3.3) * R, cy + Math.sin(a + 3.3) * R, S * 0.05 * k);
 }
 
-window.ciz = function (tur, w, h) {
+const YAZI = {
+  tr: { b1: 'YÖRÜNGE', b2: 'KAÇIŞI', slogan: 'Tek dokunuş. Sonsuz uzay.', ozet: '★ 50+ bölüm  ·  4 boss  ·  13+ kostüm' },
+  en: { b1: 'ORBIT', b2: 'ESCAPE', slogan: 'One tap. Endless space.', ozet: '★ 50+ levels  ·  4 bosses  ·  13+ skins' }
+};
+window.ciz = function (tur, w, h, dil = 'tr') {
+  const Y = YAZI[dil];
   c.width = w; c.height = h;
   x.clearRect(0, 0, w, h);
   if (tur === 'simge') {                 // 512x512 Play Store simgesi ve klasik simge
@@ -99,12 +104,12 @@ window.ciz = function (tur, w, h) {
     yildiz(cx + Math.cos(a + 1.8) * R1, cy + Math.sin(a + 1.8) * R1, 16);
     yildiz(cx + Math.cos(a + 4.4) * R1, cy + Math.sin(a + 4.4) * R1, 16);
     x.textBaseline = 'alphabetic';
-    x.fillStyle = '#ffffff'; x.font = '900 86px system-ui, sans-serif'; x.fillText('YÖRÜNGE', 56, 200);
-    x.fillStyle = '#6fd3ff'; x.fillText('KAÇIŞI', 56, 290);
+    x.fillStyle = '#ffffff'; x.font = '900 86px system-ui, sans-serif'; x.fillText(Y.b1, 56, 200);
+    x.fillStyle = '#6fd3ff'; x.fillText(Y.b2, 56, 290);
     x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '600 30px system-ui, sans-serif';
-    x.fillText('Tek dokunuş. Sonsuz uzay.', 58, 350);
+    x.fillText(Y.slogan, 58, 350);
     x.fillStyle = '#ffd84d'; x.font = '800 24px system-ui, sans-serif';
-    x.fillText('★ 50+ bölüm  ·  4 boss  ·  13+ kostüm', 58, 400);
+    x.fillText(Y.ozet, 58, 400);
   }
   return true;
 };

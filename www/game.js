@@ -31,6 +31,7 @@ const kaydet = () => Kayit.yaz('veri', veri);
 // =============================================================
 //  İÇERİK: dünyalar, kostümler, günlük ödüller, bosslar
 // =============================================================
+// Not: "ad" alanları yalnızca kodu okurken yardımcı olsun diye duruyor; ekranda dil.js'teki isimler görünür
 const DUNYALAR = [
   { ad: 'Ay Kuşağı',       bg1: '#1d1450', bg2: '#0b0820', gez1: '#b9a8ff', gez2: '#4b3bb5', tas: '#ff6b5e', yorunge: '111,211,255' },
   { ad: 'Kızıl Çöl',       bg1: '#4a1530', bg2: '#12040a', gez1: '#ffb38a', gez2: '#b5452b', tas: '#ff4d8a', yorunge: '255,179,138' },
@@ -64,6 +65,10 @@ const KOSTUMLER = [
   { id: 'efsane',   ad: 'Efsane',        renk: 'gokkusagi', iz: 'gokkusagi', sekil: 'savas', tur: 'boss', bolum: 50 }
 ];
 const kostum = id => KOSTUMLER.find(k => k.id === id) || KOSTUMLER[0];
+// İsimler dil dosyasından gelir (dil.js)
+const dunyaAd = w => t('dunya' + (w % DUNYALAR.length));
+const bossAd = i => t('boss' + i);
+const kostumAd = k => t('k_' + k.id);
 
 const GUNLUK = [20, 30, 50, 75, 100, 150, 'altin'];
 
@@ -175,28 +180,28 @@ function oyunBaslat(n, sonsuzMod) {
   durum = 'oyun';
   ekranGoster(null);
   $('hud').classList.remove('gizli');
-  $('hudBolum').textContent = sonsuz ? '♾️ SONSUZ MOD · REKOR ' + Skor.enIyi() : L.boss ? `BÖLÜM ${n} · BOSS: ${BOSSLAR[L.bossTip].ad.toUpperCase()}` : `BÖLÜM ${n} · ${L.tema.ad.toUpperCase()}`;
+  $('hudBolum').textContent = sonsuz ? t('hud_sonsuz', { r: Skor.enIyi() })
+    : L.boss ? t('hud_boss', { n, b: buyuk(bossAd(L.bossTip)) }) : t('hud_bolum', { n, d: buyuk(dunyaAd(L.w)) });
   $('hudBar').classList.toggle('boss', L.boss);
   hudGuncelle();
-  if (sonsuz) toast('♾️ Ne kadar dayanabilirsin? Zorluk sürekli artar!');
-  else if (n === 1 || L.idx === 0 || L.boss) toast(L.boss ? '⚡ Mavi enerji kürelerini topla, boss\'a vur!' : dunyaIpucu(L.w));
+  if (sonsuz) toast(t('toast_sonsuz'));
+  else if (n === 1 || L.idx === 0 || L.boss) toast(L.boss ? t('toast_boss') : dunyaIpucu(L.w));
 }
 
 function dunyaIpucu(w) {
-  return ['Dokun ve yörünge değiştir!', '⚠️ Yeni: Sallanan göktaşları!', '⚠️ Yeni: Yörünge değiştiren göktaşları!',
-          '⚠️ Yeni: Sis! Göktaşları geç görünür', '⚠️ Kaos: Her şey bir arada!'][Math.min(w, 4)];
+  return t('ipucu' + Math.min(w, 4));
 }
 
 function hudGuncelle() {
   if (sonsuz) {
     $('hudDolu').style.width = ((gecilen % SONSUZ_ADIM) / SONSUZ_ADIM * 100) + '%';
-    $('hudYazi').textContent = `SKOR ${sonsuzSkor()}`;
+    $('hudYazi').textContent = t('hud_skor', { s: sonsuzSkor() });
     $('yildiz').textContent = toplanan;
     return;
   }
   const oran = L.boss ? boss.hp / boss.max : Math.min(1, gecilen / L.hedef);
   $('hudDolu').style.width = (oran * 100) + '%';
-  $('hudYazi').textContent = L.boss ? `BOSS ${boss.hp} / ${boss.max}` : `${Math.min(gecilen, L.hedef)} / ${L.hedef}`;
+  $('hudYazi').textContent = L.boss ? t('hud_bossbar', { a: boss.hp, b: boss.max }) : `${Math.min(gecilen, L.hedef)} / ${L.hedef}`;
   $('yildiz').textContent = toplanan;
   $('cuzdanSayi').textContent = veri.yildiz;
 }
@@ -351,7 +356,7 @@ function sonsuzZorluk() {
   const n = 1 + Math.floor(gecilen / SONSUZ_ADIM);
   if (n === L.n) return;
   L = bolumAyar(n, true);
-  if (L.idx === 0) toast(`🌌 ${L.tema.ad}! ${dunyaIpucu(L.w)}`);
+  if (L.idx === 0) toast(t('toast_dunya', { d: dunyaAd(L.w), i: dunyaIpucu(L.w) }));
 }
 
 function parcacikGuncelle(dt) {
@@ -382,10 +387,10 @@ function olum(g) {
     $('yeniRekor').classList.toggle('gizli', !yeniRekor);
     $('sonSkor').textContent = skor; $('sonRekor').textContent = Skor.enIyi();
     $('bittiBilgi').textContent = sonsuz
-      ? `Zorluk seviyesi: ${L.n} · Toplanan ★ ${toplanan}`
+      ? t('bitti_sonsuz', { n: L.n, t: toplanan })
       : L.boss
-      ? `Boss canı: ${boss.hp} / ${boss.max} · Toplanan ★ ${toplanan}`
-      : `İlerleme: ${gecilen} / ${L.hedef} · Toplanan ★ ${toplanan}`;
+      ? t('bitti_boss', { a: boss.hp, b: boss.max, t: toplanan })
+      : t('bitti_bolum', { a: gecilen, b: L.hedef, t: toplanan });
     $('devam').classList.toggle('gizli', !devamHakki);
     $('hud').classList.add('gizli');
     ekranGoster('bitti');
@@ -405,7 +410,7 @@ function bolumTamam(ozelYazi) {
   const bu = L.n;
   setTimeout(() => {
     if (durum !== 'tamam' || L.n !== bu) return;
-    $('tamamBaslik').textContent = L.boss ? 'BOSS YENİLDİ!' : `BÖLÜM ${L.n} TAMAM!`;
+    $('tamamBaslik').textContent = L.boss ? t('boss_yenildi') : t('bolum_tamam', { n: L.n });
     $('tamamTopla').textContent = toplanan;
     $('tamamBonus').textContent = sonBonus;
     $('ozelOdul').classList.toggle('gizli', !ozelYazi);
@@ -421,13 +426,13 @@ function bolumTamam(ozelYazi) {
 function bossYenildi() {
   patlat(CX, CY, BOSSLAR[boss.tip].renk, 80, 420); patlat(CX, CY, '#ffffff', 40, 300); sarsinti = 20;
   const k = KOSTUMLER.find(k => k.tur === 'boss' && k.bolum === L.n);
-  let yazi = `🏆 ÖZEL ÖDÜL<br>+${100 * L.bs} ★ boss bonusu`;
+  let yazi = t('ozel_odul', { b: 100 * L.bs });
   if (k && !veri.kostumler.includes(k.id)) {
     veri.kostumler.push(k.id);
-    yazi += `<br>🚀 Yeni kostüm: <b>${k.ad}</b>`;
+    yazi += t('yeni_kostum', { k: kostumAd(k) });
   } else {
     const ekstra = 250 * L.bs; veri.yildiz += ekstra;
-    yazi += `<br>💎 Hazine sandığı: +${ekstra} ★`;
+    yazi += t('hazine', { x: ekstra });
   }
   bolumTamam(yazi);
 }
@@ -742,9 +747,8 @@ function bolumleriCiz() {
   const liste = $('bolumListe'); liste.innerHTML = '';
   const son = Math.max(20, Math.ceil((veri.acik + 1) / 10) * 10);
   for (let d = 0; d < son / 10; d++) {
-    const tema = DUNYALAR[d % DUNYALAR.length];
     const div = document.createElement('div'); div.className = 'dunya';
-    div.innerHTML = `<h3>DÜNYA ${d + 1} · ${tema.ad} — Boss: ${BOSSLAR[d % 4].ad}</h3><div class="izgara5"></div>`;
+    div.innerHTML = `<h3>${t('dunya_baslik', { n: d + 1, d: dunyaAd(d), b: bossAd(d % 4) })}</h3><div class="izgara5"></div>`;
     const iz5 = div.querySelector('.izgara5');
     for (let n = d * 10 + 1; n <= d * 10 + 10; n++) {
       const b = document.createElement('button');
@@ -768,12 +772,12 @@ function kostumleriCiz() {
     kart.className = 'kart' + (veri.secili === k.id ? ' secili' : '');
     const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
     gemiCiz(cv.getContext('2d'), 80, 80, 40, -Math.PI / 4, k, 0);
-    const ad = document.createElement('b'); ad.textContent = k.ad;
+    const ad = document.createElement('b'); ad.textContent = kostumAd(k);
     const btn = document.createElement('button'); btn.className = 'btn';
 
     if (sahip) {
       const secili = veri.secili === k.id;
-      btn.textContent = secili ? '✓ Seçili' : 'Seç';
+      btn.textContent = secili ? t('secili') : t('sec');
       btn.classList.add(secili ? 'ikincil' : 'ana');
       btn.onclick = () => { veri.secili = k.id; kaydet(); kostumleriCiz(); };
     } else if (k.tur === 'yildiz') {
@@ -782,27 +786,27 @@ function kostumleriCiz() {
       btn.onclick = () => {
         if (veri.yildiz < k.fiyat) return;
         veri.yildiz -= k.fiyat; veri.kostumler.push(k.id); veri.secili = k.id; kaydet();
-        Ses.odul(); toast(`🚀 ${k.ad} açıldı!`); kostumleriCiz(); $('cuzdanSayi').textContent = veri.yildiz;
+        Ses.odul(); toast(t('acildi', { k: kostumAd(k) })); kostumleriCiz(); $('cuzdanSayi').textContent = veri.yildiz;
       };
     } else if (k.tur === 'reklam') {
       const izlenen = veri.reklam[k.id] || 0;
-      btn.textContent = `▶ Reklam izle (${izlenen}/${k.reklam})`; btn.classList.add('reklam');
+      btn.textContent = t('reklam_izle_n', { a: izlenen, b: k.reklam }); btn.classList.add('reklam');
       btn.onclick = async () => {
         btn.disabled = true;
         if (await Reklam.odulluGoster()) {
           veri.reklam[k.id] = (veri.reklam[k.id] || 0) + 1;
-          if (veri.reklam[k.id] >= k.reklam) { veri.kostumler.push(k.id); veri.secili = k.id; Ses.odul(); toast(`🚀 ${k.ad} açıldı!`); }
+          if (veri.reklam[k.id] >= k.reklam) { veri.kostumler.push(k.id); veri.secili = k.id; Ses.odul(); toast(t('acildi', { k: kostumAd(k) })); }
           kaydet();
         }
         kostumleriCiz();
       };
     } else if (k.tur === 'premium') {
-      btn.textContent = '👑 Reklamsız paket'; btn.classList.add('reklam');
+      btn.textContent = t('reklamsiz_paket'); btn.classList.add('reklam');
       btn.onclick = premiumGoster;
     } else if (k.tur === 'gunluk') {
-      btn.textContent = '🎁 7. gün ödülü'; btn.classList.add('ikincil'); btn.disabled = true;
+      btn.textContent = t('gun7_odul'); btn.classList.add('ikincil'); btn.disabled = true;
     } else {
-      btn.textContent = `👾 Bölüm ${k.bolum} boss'u`; btn.classList.add('ikincil'); btn.disabled = true;
+      btn.textContent = t('boss_kilit', { n: k.bolum }); btn.classList.add('ikincil'); btn.disabled = true;
     }
     kart.append(cv, ad, btn);
     liste.appendChild(kart);
@@ -826,12 +830,12 @@ function gunluguCiz() {
     const alindi = d.alinabilir ? gun < d.gun : gun <= d.gun;
     const el = document.createElement('div');
     el.className = 'gun' + (alindi ? ' alindi' : '') + (d.alinabilir && gun === d.gun ? ' bugun' : '') + (gun === 7 ? ' yedi' : '');
-    el.innerHTML = `<span>${gun}. Gün</span><b>${o === 'altin' ? '🚀 Altın Gemi' : '★ ' + o}</b>${alindi ? '<span>✓</span>' : ''}`;
+    el.innerHTML = `<span>${t('gun', { n: gun })}</span><b>${o === 'altin' ? t('altin_gemi') : '★ ' + o}</b>${alindi ? '<span>✓</span>' : ''}`;
     liste.appendChild(el);
   });
   $('gunlukAl').classList.toggle('gizli', !d.alinabilir);
   $('gunlukAl2').classList.toggle('gizli', !d.alinabilir);
-  $('gunlukBilgi').textContent = d.alinabilir ? '' : 'Bugünün ödülünü aldın. Yarın tekrar gel! 🌙';
+  $('gunlukBilgi').textContent = d.alinabilir ? '' : t('gunluk_alindi');
 }
 
 async function gunlukAl(ikiKat) {
@@ -840,7 +844,7 @@ async function gunlukAl(ikiKat) {
   const o = GUNLUK[d.gun - 1], kat = ikiKat ? 2 : 1;
   let mesaj;
   if (o === 'altin' && !veri.kostumler.includes('altin')) {
-    veri.kostumler.push('altin'); mesaj = '🚀 Altın Gemi kostümü açıldı!';
+    veri.kostumler.push('altin'); mesaj = t('altin_acildi');
   } else {
     const miktar = (o === 'altin' ? 300 : o) * kat; veri.yildiz += miktar; mesaj = `+${miktar} ★`;
   }
@@ -855,7 +859,7 @@ function skorlariCiz() {
   $('skorRekor').textContent = Skor.enIyi();
   const liste = $('skorListe'); liste.innerHTML = '';
   const skorlar = Skor.kisisel();
-  if (!skorlar.length) liste.innerHTML = '<li class="bos">Henüz skor yok. Sonsuz Mod\'u dene!</li>';
+  if (!skorlar.length) liste.innerHTML = `<li class="bos">${t('skor_yok')}</li>`;
   skorlar.forEach(k => {
     const li = document.createElement('li');
     li.innerHTML = `<b>${k.skor}</b><span>${k.tarih}</span>`;
@@ -871,10 +875,10 @@ async function dunyaAc(tablo) {
 // ---------- Reklamları kaldır (uygulama içi satın alma) ----------
 function premiumGoster() {
   const fiyat = Satin.fiyat();
-  $('premiumAl').textContent = fiyat ? `SATIN AL · ${fiyat}` : 'SATIN AL';
+  $('premiumAl').textContent = fiyat ? t('satin_al_fiyat', { f: fiyat }) : t('satin_al');
   $('premiumAl').classList.toggle('gizli', veri.premium);
   $('premiumGeri').classList.toggle('gizli', veri.premium);
-  $('premiumBilgi').textContent = veri.premium ? '✓ Reklamsız sürüm aktif. Desteğin için teşekkürler! 💛' : '';
+  $('premiumBilgi').textContent = veri.premium ? t('premium_aktif') : '';
   ekranGoster('premium');
 }
 function premiumVer() {
@@ -884,7 +888,7 @@ function premiumVer() {
   veri.yildiz += 1000;
   if (!veri.kostumler.includes('kraliyet')) veri.kostumler.push('kraliyet');
   kaydet(); Ses.odul();
-  toast('👑 Reklamlar kaldırıldı! +1000 ★ ve Kraliyet kostümü');
+  toast(t('premium_toast'));
   $('cuzdanSayi').textContent = veri.yildiz;
   if (!$('premium').classList.contains('gizli')) premiumGoster();
 }
@@ -896,17 +900,18 @@ $('basla').onclick = () => bolumBaslat(veri.acik);
 $('sonsuzBtn').onclick = sonsuzBaslat;
 $('btnSkorlar').onclick = () => { skorlariCiz(); ekranGoster('skorlar'); };
 $('btnPremium').onclick = premiumGoster;
+$('btnDil').onclick = () => { Dil.degistir(); menuyeDon(); };
 $('dunyaSonsuz').onclick = () => dunyaAc('sonsuz');
 $('dunyaBolum').onclick = () => dunyaAc('bolum');
 $('premiumAl').onclick = async () => {
-  $('premiumBilgi').textContent = 'Google Play açılıyor…';
+  $('premiumBilgi').textContent = t('play_aciliyor');
   const ok = await Satin.satinAl();
-  if (!ok && !veri.premium) $('premiumBilgi').textContent = 'Satın alma tamamlanamadı. Lütfen tekrar dene.';
+  if (!ok && !veri.premium) $('premiumBilgi').textContent = t('satin_basarisiz');
 };
 $('premiumGeri').onclick = async () => {
-  $('premiumBilgi').textContent = 'Kontrol ediliyor…';
+  $('premiumBilgi').textContent = t('kontrol');
   await Satin.geriYukle();
-  if (!veri.premium) $('premiumBilgi').textContent = 'Bu hesapta önceki bir satın alma bulunamadı.';
+  if (!veri.premium) $('premiumBilgi').textContent = t('gecmis_yok');
 };
 $('btnBolumler').onclick = () => { bolumleriCiz(); ekranGoster('bolumler'); };
 $('btnKostumler').onclick = () => { kostumleriCiz(); ekranGoster('kostumler'); };
@@ -929,7 +934,7 @@ $('ikiKat').onclick = async () => {
   $('tamamBonus').textContent = sonBonus * 2;
   $('cuzdanSayi').textContent = veri.yildiz;
   $('ikiKat').classList.add('gizli');
-  Ses.odul(); toast(`+${sonBonus} ★ ekstra!`);
+  Ses.odul(); toast(t('ekstra', { b: sonBonus }));
 };
 
 $('devam').onclick = async () => {

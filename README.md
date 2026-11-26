@@ -1,4 +1,4 @@
-# 🚀 Yörünge Kaçışı
+# 🚀 Yörünge Kaçışı · Orbit Escape
 
 Tek dokunuşlu hyper-casual uzay oyunu. Gemi gezegenin etrafında döner. Ekrana dokununca iç ve dış yörünge arasında geçiş yaparsın.
 
@@ -36,6 +36,8 @@ Tek dokunuşlu hyper-casual uzay oyunu. Gemi gezegenin etrafında döner. Ekrana
 
 **Reklamları kaldır (uygulama içi satın alma):** Tek seferlik satın alma. Geçiş reklamları tamamen kalkar, 1000 ★ ve "Kraliyet" kostümü hediye edilir. İsteğe bağlı ödüllü reklamlar kalır.
 
+**Dil desteği:** Türkçe ve İngilizce. Telefonun dili Türkçeyse Türkçe, değilse İngilizce açılır. Menüdeki 🌐 butonuyla değiştirilebilir. Uygulamanın telefondaki adı da dile göre değişir: "Yörünge Kaçışı" / "Orbit Escape".
+
 **Reklamla kazanç noktaları:**
 - Ödüllü reklamlar: düşünce devam etme, bölüm bonusunu 2 katına çıkarma, günlük ödülü 2 katına çıkarma, kostüm açma
 - Geçiş reklamı: her 3 bölümde bir
@@ -47,12 +49,13 @@ Tek dokunuşlu hyper-casual uzay oyunu. Gemi gezegenin etrafında döner. Ekrana
 | `www/index.html` | Oyunun ekranları (menü, oyun sonu) |
 | `www/game.js` | Oyunun tüm mantığı ve çizimi |
 | `www/style.css` | Görünüm |
+| `www/dil.js` | **Bütün metinler (Türkçe + İngilizce).** Yeni metin eklerken iki dile de ekle |
 | `www/ads.js` | AdMob reklamları (**reklam kimliklerin burada**) |
 | `www/satin.js` | "Reklamları kaldır" satın alması (Google Play Billing) |
 | `www/skor.js` | Skor tablosu (kişisel + Google Play Games) |
 | `android/.../SkorTablosuPlugin.java` | Google Play Games köprüsü |
 | `android/app/src/main/res/values/games-ids.xml` | **Play Games kimliklerin burada** |
-| `magaza/` | Play Store görselleri: simge, tanıtım görseli, 6 ekran görüntüsü |
+| `magaza/` | Play Store görselleri (`tr/` ve `en/`) ve **`magaza-metinleri.md`**: kopyala-yapıştır mağaza metinleri |
 | `docs/` | GitHub Pages sitesi: tanıtım, **gizlilik politikası**, tarayıcı sürümü |
 | `android/` | Android Studio projesi (Capacitor oluşturdu) |
 
@@ -96,8 +99,9 @@ Android Studio açılır. Telefonunu USB ile bağla (telefonda *Geliştirici se�
 - Uygulama simgesi ve açılış ekranı Android projesine eklendi.
 - Play Store'a yükleyeceğin dosyalar `magaza/` klasöründe:
   - `simge-512.png`: uygulama simgesi (512×512)
-  - `tanitim-1024x500.png`: tanıtım görseli
-  - `ekran-1-menu.png` … `ekran-6-gunluk.png`: telefon ekran görüntüleri (1080×1920)
+  - `tr/` ve `en/`: her dil için tanıtım görseli (1024×500) ve 6 telefon ekran görüntüsü (1080×1920)
+  - `magaza-metinleri.md`: uygulama adı, kısa ve tam açıklama (İngilizce + Türkçe), kategori ve diğer alanlar
+- Play Console'da varsayılan dili **English (en-US)** yap, **Türkçe**'yi çeviri olarak ekle. Böylece dünyanın her yerinde İngilizce görünür.
 - Oyunu değiştirdikten sonra görselleri yeniden üretmek için: `npm i -D playwright && npx playwright install chromium && npm run gorseller`
 - `capacitor.config.json` içindeki `appId` (`com.ogulcan.yorungekacisi`) **benzersiz** olmalı ve yayından sonra değiştirilemez.
 
@@ -106,7 +110,8 @@ Android Studio açılır. Telefonunu USB ile bağla (telefonda *Geliştirici se�
 2. *Source*: **Deploy from a branch**, *Branch*: **main**, klasör: **/docs** → **Save**.
 3. Birkaç dakika içinde site açılır:
    - Tanıtım: `https://ogulcangokmen.github.io/yorunge-kacisi/`
-   - **Gizlilik politikası** (Play Console'a bu adresi yaz): `https://ogulcangokmen.github.io/yorunge-kacisi/gizlilik.html`
+   - **Gizlilik politikası** (Play Console'a bu adresi yaz): `https://ogulcangokmen.github.io/yorunge-kacisi/privacy.html` (İngilizce, Türkçe sürüme bağlantılı: `gizlilik.html`)
+   - İngilizce tanıtım: `https://ogulcangokmen.github.io/yorunge-kacisi/en.html`
    - Tarayıcıda oyna: `https://ogulcangokmen.github.io/yorunge-kacisi/oyun/`
 4. Destek e-postası: **yorungekacisi.destek@gmail.com**. Play Console'daki "Geliştirici iletişim bilgileri" kısmına da bunu yaz.
 5. Oyunu güncelleyince web sürümünü yenilemek için `npm run web` komutunu çalıştır.
