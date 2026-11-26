@@ -108,7 +108,7 @@ Android Studio açılır. Telefonunu USB ile bağla (telefonda *Geliştirici se�
    - Tanıtım: `https://ogulcangokmen.github.io/yorunge-kacisi/`
    - **Gizlilik politikası** (Play Console'a bu adresi yaz): `https://ogulcangokmen.github.io/yorunge-kacisi/gizlilik.html`
    - Tarayıcıda oyna: `https://ogulcangokmen.github.io/yorunge-kacisi/oyun/`
-4. `docs/gizlilik.html` içindeki **[E-POSTA ADRESİNİ BURAYA YAZ]** kısmını doldur.
+4. Destek e-postası: **yorungekacisi.destek@gmail.com**. Play Console'daki "Geliştirici iletişim bilgileri" kısmına da bunu yaz.
 5. Oyunu güncelleyince web sürümünü yenilemek için `npm run web` komutunu çalıştır.
 
 ### 4c. "Reklamları kaldır" ürünü
