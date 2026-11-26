@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<!-- Simge ve mağaza görsellerini üreten sayfa. magaza/uretici/uret.js tarafından kullanılır. -->
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+</head><body>
+<canvas id="c"></canvas>
+<script>
+const TAM = Math.PI * 2;
+const c = document.getElementById('c'), x = c.getContext('2d');
+
+function gemi(cx, cy, s, yon, renk = '#e8f8ff', parilti = '#6fd3ff') {
+  x.save(); x.translate(cx, cy); x.rotate(yon);
+  x.shadowColor = parilti; x.shadowBlur = s * 1.2; x.fillStyle = renk;
+  x.beginPath(); x.moveTo(s, 0); x.lineTo(-s * 0.8, -s * 0.75); x.lineTo(-s * 0.4, 0); x.lineTo(-s * 0.8, s * 0.75);
+  x.closePath(); x.fill(); x.restore();
+}
+function iz(cx, cy, r, a0, a1, s, renk = '111,211,255') {
+  for (let i = 0; i < 16; i++) {
+    const t = i / 16, a = a0 + (a1 - a0) * t;
+    x.fillStyle = `rgba(${renk},${t * 0.6})`;
+    x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s * 0.55 * t, 0, TAM); x.fill();
+  }
+}
+function gezegen(cx, cy, pr, g1 = '#b9a8ff', g2 = '#4b3bb5', halka = true) {
+  x.save(); x.shadowColor = g1; x.shadowBlur = pr * 0.7;
+  const g = x.createRadialGradient(cx - pr * 0.4, cy - pr * 0.4, pr * 0.1, cx, cy, pr);
+  g.addColorStop(0, g1); g.addColorStop(1, g2);
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, pr, 0, TAM); x.fill(); x.restore();
+  if (halka) {
+    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = pr * 0.07;
+    x.beginPath(); x.ellipse(cx, cy, pr * 1.6, pr * 0.35, -0.3, 0, TAM); x.stroke();
+  }
+}
+function yorunge(cx, cy, r, k) {
+  x.setLineDash([k * 0.6, k * 1.4]); x.lineWidth = k * 0.35; x.strokeStyle = 'rgba(111,211,255,0.35)';
+  x.beginPath(); x.arc(cx, cy, r, 0, TAM); x.stroke(); x.setLineDash([]);
+}
+function tas(cx, cy, r, renk = '#ff6b5e') {
+  const sek = [1, .8, 1.05, .85, 1, .9, 1.08, .82];
+  x.save(); x.shadowColor = renk; x.shadowBlur = r; x.fillStyle = renk; x.beginPath();
+  sek.forEach((k, i) => { const a = i / sek.length * TAM; x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k); });
+  x.closePath(); x.fill(); x.restore();
+}
+function yildiz(cx, cy, r) {
+  x.save(); x.fillStyle = '#ffd84d'; x.shadowColor = '#ffd84d'; x.shadowBlur = r; x.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = i / 10 * TAM - Math.PI / 2; x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  x.closePath(); x.fill(); x.restore();
+}
+function arkaplan(w, h, cx, cy) {
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.8);
+  g.addColorStop(0, '#2a1d6e'); g.addColorStop(1, '#0b0820');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  let t = 7; const r = () => (t = (t * 9301 + 49297) % 233280) / 233280;   // sabit rastgele
+  for (let i = 0; i < w * h / 2500; i++) {
+    x.globalAlpha = 0.3 + r() * 0.7; x.fillStyle = '#fff';
+    x.beginPath(); x.arc(r() * w, r() * h, r() * Math.max(1.2, w / 500) + 0.3, 0, TAM); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+
+// Simge sahnesi: gezegen + yörünge + gemi. on: yalnızca ön plan (adaptif simge)
+function simgeSahne(S, onPlan) {
+  const cx = S / 2, cy = S / 2;
+  const k = onPlan ? 0.62 : 1;           // adaptif simgede güvenli alan için küçült
+  const R = S * 0.36 * k;
+  yorunge(cx, cy, R, S * 0.02 * k);
+  gezegen(cx, cy, S * 0.17 * k);
+  const a = -Math.PI * 0.25;
+  iz(cx, cy, R, a - 1.1, a - 0.12, S * 0.07 * k);
+  gemi(cx + Math.cos(a) * R, cy + Math.sin(a) * R, S * 0.085 * k, a + Math.PI / 2);
+  tas(cx + Math.cos(a + 1.9) * R, cy + Math.sin(a + 1.9) * R, S * 0.05 * k);
+  yildiz(cx + Math.cos(a + 3.3) * R, cy + Math.sin(a + 3.3) * R, S * 0.05 * k);
+}
+
+window.ciz = function (tur, w, h) {
+  c.width = w; c.height = h;
+  x.clearRect(0, 0, w, h);
+  if (tur === 'simge') {                 // 512x512 Play Store simgesi ve klasik simge
+    arkaplan(w, h, w / 2, h / 2); simgeSahne(w, false);
+  } else if (tur === 'yuvarlak') {
+    x.save(); x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, TAM); x.clip();
+    arkaplan(w, h, w / 2, h / 2); simgeSahne(w, false); x.restore();
+  } else if (tur === 'onplan') {         // adaptif simge ön planı (şeffaf)
+    simgeSahne(w, true);
+  } else if (tur === 'acilis') {         // açılış ekranı
+    arkaplan(w, h, w / 2, h / 2);
+    const S = Math.min(w, h) * 0.55; x.save(); x.translate((w - S) / 2, (h - S) / 2); simgeSahne(S, false); x.restore();
+  } else if (tur === 'tanitim') {        // 1024x500 tanıtım görseli
+    arkaplan(w, h, w * 0.72, h * 0.5);
+    const cx = w * 0.74, cy = h * 0.5, R1 = h * 0.27, R2 = h * 0.43;
+    yorunge(cx, cy, R1, 10); yorunge(cx, cy, R2, 10);
+    gezegen(cx, cy, h * 0.14);
+    const a = -0.9;
+    iz(cx, cy, R2, a - 1.0, a - 0.1, 30);
+    gemi(cx + Math.cos(a) * R2, cy + Math.sin(a) * R2, 32, a + Math.PI / 2);
+    tas(cx + Math.cos(a + 1.2) * R2, cy + Math.sin(a + 1.2) * R2, 20);
+    tas(cx + Math.cos(a + 2.3) * R1, cy + Math.sin(a + 2.3) * R1, 18, '#ff4d8a');
+    tas(cx + Math.cos(a + 3.6) * R2, cy + Math.sin(a + 3.6) * R2, 20);
+    yildiz(cx + Math.cos(a + 1.8) * R1, cy + Math.sin(a + 1.8) * R1, 16);
+    yildiz(cx + Math.cos(a + 4.4) * R1, cy + Math.sin(a + 4.4) * R1, 16);
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = '#ffffff'; x.font = '900 86px system-ui, sans-serif'; x.fillText('YÖRÜNGE', 56, 200);
+    x.fillStyle = '#6fd3ff'; x.fillText('KAÇIŞI', 56, 290);
+    x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '600 30px system-ui, sans-serif';
+    x.fillText('Tek dokunuş. Sonsuz uzay.', 58, 350);
+    x.fillStyle = '#ffd84d'; x.font = '800 24px system-ui, sans-serif';
+    x.fillText('★ 50+ bölüm  ·  4 boss  ·  13+ kostüm', 58, 400);
+  }
+  return true;
+};
+</script>
+</body></html>

@@ -26,11 +26,14 @@
   <h1>YÖRÜNGE<br><span>KAÇIŞI</span></h1>
   <p class="ipucu">Yörünge değiştirmek için <b>dokun</b></p>
   <button id="basla" class="btn ana">▶ BÖLÜM <span id="menuBolum">1</span></button>
+  <button id="sonsuzBtn" class="btn ikincil">♾️ SONSUZ MOD <small>· En iyi: <span id="menuRekor">0</span></small></button>
   <div class="menuSatir">
     <button id="btnBolumler" class="btn kucuk">🗺️<br>Bölümler</button>
     <button id="btnKostumler" class="btn kucuk">🚀<br>Kostümler</button>
     <button id="btnGunluk" class="btn kucuk">🎁<br>Günlük<i id="gunlukNokta" class="nokta gizli"></i></button>
+    <button id="btnSkorlar" class="btn kucuk">🏆<br>Skorlar</button>
   </div>
+  <button id="btnPremium" class="baglanti">🚫 Reklamları kaldır</button>
 </div>
 
 <!-- Bölüm haritası -->
@@ -55,9 +58,45 @@
   <p id="gunlukBilgi" class="ipucu"></p>
 </div>
 
+<!-- Skor tablosu -->
+<div id="skorlar" class="ekran kaydir gizli">
+  <div class="baslik"><button class="geri">←</button><h2>SKOR TABLOSU</h2></div>
+  <div class="ozetSatir">
+    <div><small>EN YÜKSEK BÖLÜM</small><b id="skorBolum">1</b></div>
+    <div><small>SONSUZ MOD REKORU</small><b id="skorRekor">0</b></div>
+  </div>
+  <h3 class="altBaslik">Kişisel en iyi 10 (Sonsuz Mod)</h3>
+  <ol id="skorListe"></ol>
+  <button id="dunyaSonsuz" class="btn ana">🌍 Dünya sıralaması: Sonsuz Mod</button>
+  <button id="dunyaBolum" class="btn ikincil">🌍 Dünya sıralaması: En yüksek bölüm</button>
+  <p id="skorBilgi" class="ipucu"></p>
+</div>
+
+<!-- Reklamları kaldır -->
+<div id="premium" class="ekran gizli">
+  <div class="baslik"><button class="geri">←</button><h2>REKLAMSIZ</h2></div>
+  <div class="premiumKart">
+    <div class="tac">👑</div>
+    <ul>
+      <li>🚫 Bölüm aralarındaki reklamlar tamamen kalkar</li>
+      <li>⭐ Hediye: <b>1000 yıldız</b></li>
+      <li>🚀 Özel kostüm: <b>Kraliyet</b></li>
+      <li>🎁 İstersen ödül için reklam izlemeye devam edebilirsin</li>
+    </ul>
+  </div>
+  <button id="premiumAl" class="btn reklam">SATIN AL</button>
+  <button id="premiumGeri" class="baglanti">Satın alımı geri yükle</button>
+  <p id="premiumBilgi" class="ipucu"></p>
+</div>
+
 <!-- Bölüm başarısız -->
 <div id="bitti" class="ekran gizli">
   <h2>DÜŞTÜN!</h2>
+  <div id="sonsuzSonuc" class="sonuc gizli">
+    <div><small>SKOR</small><b id="sonSkor">0</b></div>
+    <div><small>EN İYİ</small><b id="sonRekor">0</b></div>
+  </div>
+  <p id="yeniRekor" class="rekorYazi gizli">🎉 YENİ REKOR!</p>
   <p id="bittiBilgi" class="ipucu"></p>
   <button id="devam" class="btn reklam">▶ Reklam izle, devam et</button>
   <button id="tekrar" class="btn ana">TEKRAR DENE</button>
@@ -85,6 +124,8 @@
 <div id="toast" class="gizli"></div>
 
 <script src="ads.js"></script>
+<script src="satin.js"></script>
+<script src="skor.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@ const veri = Object.assign({
   secili: 'klasik',
   reklam: {},              // reklamla açılan kostümlerin ilerlemesi
   gunluk: { son: null, seri: 0 },
+  premium: false,          // "Reklamları kaldır" satın alındı mı
   ses: true
 }, Kayit.oku('veri', {}));
 const kaydet = () => Kayit.yaz('veri', veri);
@@ -59,6 +60,7 @@ const KOSTUMLER = [
   { id: 'goz',      ad: 'Kızıl Göz',     renk: '#ff4d6d', iz: '#ff0040', sekil: 'roket', tur: 'boss', bolum: 20 },
   { id: 'buz',      ad: 'Buz Kristali',  renk: '#bff4ff', iz: '#6fe0ff', sekil: 'savas', tur: 'boss', bolum: 30 },
   { id: 'ufuk',     ad: 'Olay Ufku',     renk: '#2a1a4a', iz: '#b37dff', sekil: 'ufo',   tur: 'boss', bolum: 40 },
+  { id: 'kraliyet', ad: 'Kraliyet',      renk: '#ffe9a8', iz: '#ffd84d', sekil: 'roket', tur: 'premium' },
   { id: 'efsane',   ad: 'Efsane',        renk: 'gokkusagi', iz: 'gokkusagi', sekil: 'savas', tur: 'boss', bolum: 50 }
 ];
 const kostum = id => KOSTUMLER.find(k => k.id === id) || KOSTUMLER[0];
@@ -68,8 +70,8 @@ const GUNLUK = [20, 30, 50, 75, 100, 150, 'altin'];
 // =============================================================
 //  BÖLÜM AYARLARI — zorluk bölüm numarasından hesaplanır
 // =============================================================
-function bolumAyar(n) {
-  const w = Math.floor((n - 1) / 10), idx = (n - 1) % 10, boss = n % 10 === 0;
+function bolumAyar(n, sonsuzMod = false) {
+  const w = Math.floor((n - 1) / 10), idx = (n - 1) % 10, boss = !sonsuzMod && n % 10 === 0;
   const zor = w + idx / 10;            // sürekli artan zorluk
   const bs = boss ? w + 1 : 0;         // kaçıncı boss
   return {
@@ -77,7 +79,7 @@ function bolumAyar(n) {
     tema: DUNYALAR[w % DUNYALAR.length],
     hiz: Math.min(3.6, 1.6 + zor * 0.22) * (boss ? 0.9 : 1),
     bosluk: Math.max(0.6, 1.35 - zor * 0.09),
-    hedef: boss ? 5 + bs * 2 : 12 + idx * 2 + Math.min(w, 5) * 3,
+    hedef: sonsuzMod ? Infinity : boss ? 5 + bs * 2 : 12 + idx * 2 + Math.min(w, 5) * 3,
     // dünyaya özgü engeller
     kayan:    w >= 1 ? Math.min(0.45, 0.15 + (w - 1) * 0.08 + idx * 0.02) : 0,
     ziplayan: w >= 2 ? Math.min(0.4, 0.15 + (w - 2) * 0.06 + idx * 0.02) : 0,
@@ -145,6 +147,9 @@ let aci = 0, seritHedef = 1, yaricap = 0, gecilen = 0, toplanan = 0;
 let engeller = [], toplar = [], mermiler = [], isinlar = [], seritSaldiri = null, efektler = [];
 let parcaciklar = [], iz = [], sonrakiDogum = 0, devamHakki = true, koruma = 0, sarsinti = 0;
 let boss = null, oyunSayaci = 0, ikiKatHakki = false, sonBonus = 0;
+let sonsuz = false, sonKayit = null;   // sonsuz mod ve bu turun skor kaydı
+const SONSUZ_ADIM = 5;                 // sonsuz modda her 5 göktaşında zorluk artar
+const sonsuzSkor = () => gecilen + toplanan * 3;
 
 const arkaYildizlar = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.3, 1.8), f: rnd(0, 6) }));
 const ILERI = Math.PI * 1.5;     // engeller ne kadar önde doğar
@@ -154,8 +159,12 @@ function tasSekli() {
   return Array.from({ length: n }, (_, i) => ({ a: (i / n) * TAM, r: rnd(0.75, 1.1) }));
 }
 
-function bolumBaslat(n) {
-  L = bolumAyar(n);
+function bolumBaslat(n) { oyunBaslat(n, false); }
+function sonsuzBaslat() { oyunBaslat(1, true); }
+
+function oyunBaslat(n, sonsuzMod) {
+  sonsuz = sonsuzMod; sonKayit = null;
+  L = bolumAyar(n, sonsuz);
   aci = -Math.PI / 2; seritHedef = 1; yaricap = R_DIS;
   gecilen = 0; toplanan = 0;
   engeller = []; toplar = []; mermiler = []; isinlar = []; seritSaldiri = null; efektler = [];
@@ -166,10 +175,11 @@ function bolumBaslat(n) {
   durum = 'oyun';
   ekranGoster(null);
   $('hud').classList.remove('gizli');
-  $('hudBolum').textContent = L.boss ? `BÖLÜM ${n} · BOSS: ${BOSSLAR[L.bossTip].ad.toUpperCase()}` : `BÖLÜM ${n} · ${L.tema.ad.toUpperCase()}`;
+  $('hudBolum').textContent = sonsuz ? '♾️ SONSUZ MOD · REKOR ' + Skor.enIyi() : L.boss ? `BÖLÜM ${n} · BOSS: ${BOSSLAR[L.bossTip].ad.toUpperCase()}` : `BÖLÜM ${n} · ${L.tema.ad.toUpperCase()}`;
   $('hudBar').classList.toggle('boss', L.boss);
   hudGuncelle();
-  if (n === 1 || L.idx === 0 || L.boss) toast(L.boss ? '⚡ Mavi enerji kürelerini topla, boss\'a vur!' : dunyaIpucu(L.w));
+  if (sonsuz) toast('♾️ Ne kadar dayanabilirsin? Zorluk sürekli artar!');
+  else if (n === 1 || L.idx === 0 || L.boss) toast(L.boss ? '⚡ Mavi enerji kürelerini topla, boss\'a vur!' : dunyaIpucu(L.w));
 }
 
 function dunyaIpucu(w) {
@@ -178,6 +188,12 @@ function dunyaIpucu(w) {
 }
 
 function hudGuncelle() {
+  if (sonsuz) {
+    $('hudDolu').style.width = ((gecilen % SONSUZ_ADIM) / SONSUZ_ADIM * 100) + '%';
+    $('hudYazi').textContent = `SKOR ${sonsuzSkor()}`;
+    $('yildiz').textContent = toplanan;
+    return;
+  }
   const oran = L.boss ? boss.hp / boss.max : Math.min(1, gecilen / L.hedef);
   $('hudDolu').style.width = (oran * 100) + '%';
   $('hudYazi').textContent = L.boss ? `BOSS ${boss.hp} / ${boss.max}` : `${Math.min(gecilen, L.hedef)} / ${L.hedef}`;
@@ -268,7 +284,12 @@ function guncelle(dt) {
     if (carp(p.x, p.y, GEMI + TAS * 0.8)) return olum(g);
     if (!e.gecildi && aci > e.a0 + 0.35) {
       e.gecildi = true;
-      if (!L.boss) { gecilen++; Ses.gecti(); hudGuncelle(); if (gecilen >= L.hedef) return bolumTamam(); }
+      if (!L.boss) {
+        gecilen++; Ses.gecti();
+        if (sonsuz) sonsuzZorluk();
+        hudGuncelle();
+        if (gecilen >= L.hedef) return bolumTamam();
+      }
     }
   }
   engeller = engeller.filter(e => aci < e.a0 + Math.PI);
@@ -325,6 +346,14 @@ function guncelle(dt) {
   efektler = efektler.filter(e => e.omur > 0);
 }
 
+// Sonsuz mod: skor arttıkça bir sonraki "bölümün" zorluğuna geç (dünyalar da değişir)
+function sonsuzZorluk() {
+  const n = 1 + Math.floor(gecilen / SONSUZ_ADIM);
+  if (n === L.n) return;
+  L = bolumAyar(n, true);
+  if (L.idx === 0) toast(`🌌 ${L.tema.ad}! ${dunyaIpucu(L.w)}`);
+}
+
 function parcacikGuncelle(dt) {
   for (const p of parcaciklar) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.omur -= dt; }
   parcaciklar = parcaciklar.filter(p => p.omur > 0);
@@ -339,10 +368,22 @@ function olum(g) {
   Ses.olum(); patlat(g.x, g.y, renkCoz(kostum(veri.secili).iz, 0), 40, 320); sarsinti = 14;
   try { navigator.vibrate?.(200); } catch {}
   kaydet();
+  let yeniRekor = false, skor = 0;
+  if (sonsuz) {
+    skor = sonsuzSkor();
+    yeniRekor = skor > Skor.enIyi();
+    sonKayit = Skor.ekle(skor);
+    Skor.gonder('sonsuz', skor);
+  }
   const bu = L.n;
   setTimeout(() => {
     if (durum !== 'bitti' || L.n !== bu) return;   // bu arada başka bölüm başladıysa gösterme
-    $('bittiBilgi').textContent = L.boss
+    $('sonsuzSonuc').classList.toggle('gizli', !sonsuz);
+    $('yeniRekor').classList.toggle('gizli', !yeniRekor);
+    $('sonSkor').textContent = skor; $('sonRekor').textContent = Skor.enIyi();
+    $('bittiBilgi').textContent = sonsuz
+      ? `Zorluk seviyesi: ${L.n} · Toplanan ★ ${toplanan}`
+      : L.boss
       ? `Boss canı: ${boss.hp} / ${boss.max} · Toplanan ★ ${toplanan}`
       : `İlerleme: ${gecilen} / ${L.hedef} · Toplanan ★ ${toplanan}`;
     $('devam').classList.toggle('gizli', !devamHakki);
@@ -357,6 +398,7 @@ function bolumTamam(ozelYazi) {
   veri.yildiz += sonBonus;
   veri.acik = Math.max(veri.acik, L.n + 1);
   kaydet();
+  Skor.gonder('bolum', veri.acik - 1);   // dünya sıralaması: en yüksek tamamlanan bölüm
   ikiKatHakki = true;
   Ses.tamam();
   for (let i = 0; i < 5; i++) setTimeout(() => patlat(rnd(W * 0.2, W * 0.8), rnd(H * 0.2, H * 0.6), ['#ffd84d', '#6fd3ff', '#ff6bb5', '#7dff9b'][i % 4], 30, 260), i * 150);
@@ -670,7 +712,7 @@ window.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === '
 // =============================================================
 //  ARAYÜZ: ekranlar, menüler
 // =============================================================
-const EKRANLAR = ['menu', 'bolumler', 'kostumler', 'gunluk', 'bitti', 'tamam'];
+const EKRANLAR = ['menu', 'bolumler', 'kostumler', 'gunluk', 'skorlar', 'premium', 'bitti', 'tamam'];
 function ekranGoster(ad) {
   EKRANLAR.forEach(e => $(e).classList.toggle('gizli', e !== ad));
   $('cuzdan').classList.toggle('gizli', !ad);   // oyun sırasında cüzdan gizli
@@ -684,11 +726,13 @@ function toast(yazi) {
 }
 
 function menuyeDon() {
-  durum = 'menu'; boss = null;
+  durum = 'menu'; boss = null; sonsuz = false;
   engeller = []; toplar = []; mermiler = []; isinlar = []; seritSaldiri = null; iz = [];
   L = bolumAyar(veri.acik);
   $('hud').classList.add('gizli');
   $('menuBolum').textContent = veri.acik;
+  $('menuRekor').textContent = Skor.enIyi();
+  $('btnPremium').classList.toggle('gizli', veri.premium);
   $('gunlukNokta').classList.toggle('gizli', !gunlukDurum().alinabilir);
   ekranGoster('menu');
 }
@@ -752,6 +796,9 @@ function kostumleriCiz() {
         }
         kostumleriCiz();
       };
+    } else if (k.tur === 'premium') {
+      btn.textContent = '👑 Reklamsız paket'; btn.classList.add('reklam');
+      btn.onclick = premiumGoster;
     } else if (k.tur === 'gunluk') {
       btn.textContent = '🎁 7. gün ödülü'; btn.classList.add('ikincil'); btn.disabled = true;
     } else {
@@ -802,8 +849,65 @@ async function gunlukAl(ikiKat) {
   gunluguCiz(); $('cuzdanSayi').textContent = veri.yildiz;
 }
 
+// ---------- Skor tablosu ----------
+function skorlariCiz() {
+  $('skorBolum').textContent = Math.max(1, veri.acik - 1);
+  $('skorRekor').textContent = Skor.enIyi();
+  const liste = $('skorListe'); liste.innerHTML = '';
+  const skorlar = Skor.kisisel();
+  if (!skorlar.length) liste.innerHTML = '<li class="bos">Henüz skor yok. Sonsuz Mod\'u dene!</li>';
+  skorlar.forEach(k => {
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${k.skor}</b><span>${k.tarih}</span>`;
+    liste.appendChild(li);
+  });
+  $('skorBilgi').textContent = '';
+}
+async function dunyaAc(tablo) {
+  const hata = await Skor.dunyaSiralamasi(tablo);
+  $('skorBilgi').textContent = hata || '';
+}
+
+// ---------- Reklamları kaldır (uygulama içi satın alma) ----------
+function premiumGoster() {
+  const fiyat = Satin.fiyat();
+  $('premiumAl').textContent = fiyat ? `SATIN AL · ${fiyat}` : 'SATIN AL';
+  $('premiumAl').classList.toggle('gizli', veri.premium);
+  $('premiumGeri').classList.toggle('gizli', veri.premium);
+  $('premiumBilgi').textContent = veri.premium ? '✓ Reklamsız sürüm aktif. Desteğin için teşekkürler! 💛' : '';
+  ekranGoster('premium');
+}
+function premiumVer() {
+  Reklam.reklamsiz = true;
+  if (veri.premium) return;
+  veri.premium = true;
+  veri.yildiz += 1000;
+  if (!veri.kostumler.includes('kraliyet')) veri.kostumler.push('kraliyet');
+  kaydet(); Ses.odul();
+  toast('👑 Reklamlar kaldırıldı! +1000 ★ ve Kraliyet kostümü');
+  $('cuzdanSayi').textContent = veri.yildiz;
+  if (!$('premium').classList.contains('gizli')) premiumGoster();
+}
+Reklam.reklamsiz = veri.premium;
+Satin.satinAlininca(premiumVer);
+
 // ---------- Buton bağlantıları ----------
 $('basla').onclick = () => bolumBaslat(veri.acik);
+$('sonsuzBtn').onclick = sonsuzBaslat;
+$('btnSkorlar').onclick = () => { skorlariCiz(); ekranGoster('skorlar'); };
+$('btnPremium').onclick = premiumGoster;
+$('dunyaSonsuz').onclick = () => dunyaAc('sonsuz');
+$('dunyaBolum').onclick = () => dunyaAc('bolum');
+$('premiumAl').onclick = async () => {
+  $('premiumBilgi').textContent = 'Google Play açılıyor…';
+  const ok = await Satin.satinAl();
+  if (!ok && !veri.premium) $('premiumBilgi').textContent = 'Satın alma tamamlanamadı. Lütfen tekrar dene.';
+};
+$('premiumGeri').onclick = async () => {
+  $('premiumBilgi').textContent = 'Kontrol ediliyor…';
+  await Satin.geriYukle();
+  if (!veri.premium) $('premiumBilgi').textContent = 'Bu hesapta önceki bir satın alma bulunamadı.';
+};
 $('btnBolumler').onclick = () => { bolumleriCiz(); ekranGoster('bolumler'); };
 $('btnKostumler').onclick = () => { kostumleriCiz(); ekranGoster('kostumler'); };
 $('btnGunluk').onclick = () => { gunluguCiz(); ekranGoster('gunluk'); };
@@ -814,7 +918,7 @@ $('gunlukAl2').onclick = () => gunlukAl(true);
 async function araReklam() {   // her birkaç bölümde bir geçiş reklamı
   if (oyunSayaci % Reklam.ayar.kacOyundaBirGecis === 0) await Reklam.gecisGoster();
 }
-$('tekrar').onclick = async () => { await araReklam(); bolumBaslat(L.n); };
+$('tekrar').onclick = async () => { await araReklam(); sonsuz ? sonsuzBaslat() : bolumBaslat(L.n); };
 $('sonraki').onclick = async () => { await araReklam(); bolumBaslat(L.n + 1); };
 
 $('ikiKat').onclick = async () => {
@@ -831,6 +935,7 @@ $('ikiKat').onclick = async () => {
 $('devam').onclick = async () => {
   if (!(await Reklam.odulluGoster())) return;
   devamHakki = false;
+  if (sonsuz && sonKayit) { Skor.sil(sonKayit); sonKayit = null; }   // tur devam ediyor: skor ölünce yeniden kaydedilecek
   // gemiye yakın tehlikeleri temizle, kısa süre koruma ver
   engeller = engeller.filter(e => e.a0 - aci > 1.2 || e.a0 < aci - 0.3);
   mermiler = []; isinlar = []; seritSaldiri = null;

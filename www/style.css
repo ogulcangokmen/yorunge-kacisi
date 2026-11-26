@@ -59,9 +59,9 @@ h2 { font-size: 30px; font-weight: 900; letter-spacing: 2px; }
 .btn.ana { background: linear-gradient(135deg, #6fd3ff, #8a7dff); }
 .btn.reklam { background: linear-gradient(135deg, #ffd84d, #ff9b4d); font-size: 16px; }
 .btn.ikincil { background: rgba(255,255,255,.12); color: #fff; font-size: 16px; padding: 11px 30px; }
-.menuSatir { display: flex; gap: 12px; }
+.menuSatir { display: flex; gap: 8px; width: 100%; max-width: 400px; justify-content: center; }
 .btn.kucuk {
-  position: relative; min-width: 0; width: 92px; padding: 12px 6px; border-radius: 18px;
+  position: relative; min-width: 0; flex: 1; max-width: 92px; padding: 12px 4px; border-radius: 18px;
   background: rgba(255,255,255,.12); color: #fff; font-size: 13px; line-height: 1.6;
 }
 .nokta { position: absolute; top: 6px; right: 8px; width: 12px; height: 12px; border-radius: 50%; background: #ff4d6d; }
@@ -117,3 +117,32 @@ h2 { font-size: 30px; font-weight: 900; letter-spacing: 2px; }
   background: #fff; color: #0b0820; padding: 12px 22px; border-radius: 24px; font-weight: 800; z-index: 20;
   max-width: 90vw; text-align: center;
 }
+
+/* ---------- Sonsuz mod, skorlar, premium ---------- */
+#sonsuzBtn small { font-weight: 600; opacity: .75; font-size: 13px; }
+.baglanti { background: none; border: none; color: rgba(255,255,255,.75); text-decoration: underline; font-size: 15px; padding: 6px; }
+.rekorYazi { color: #ffd84d; font-weight: 800; font-size: 20px; }
+.ozetSatir { display: flex; gap: 12px; width: 100%; max-width: 420px; }
+.ozetSatir div { flex: 1; background: rgba(255,255,255,.07); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.ozetSatir small { opacity: .65; font-size: 11px; letter-spacing: 1px; }
+.ozetSatir b { font-size: 30px; color: #6fd3ff; }
+.altBaslik { font-size: 15px; opacity: .85; width: 100%; max-width: 420px; text-align: left; }
+#skorListe { width: 100%; max-width: 420px; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: sira; }
+#skorListe li {
+  counter-increment: sira; display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 14px; font-variant-numeric: tabular-nums;
+}
+#skorListe li::before { content: counter(sira); width: 26px; font-weight: 900; opacity: .6; text-align: left; }
+#skorListe li:nth-child(1)::before { content: "🥇"; opacity: 1; }
+#skorListe li:nth-child(2)::before { content: "🥈"; opacity: 1; }
+#skorListe li:nth-child(3)::before { content: "🥉"; opacity: 1; }
+#skorListe li b { flex: 1; text-align: left; font-size: 18px; }
+#skorListe li span { opacity: .55; font-size: 13px; }
+#skorListe .bos { justify-content: center; opacity: .6; }
+#skorListe .bos::before { content: none; }
+.premiumKart {
+  width: 100%; max-width: 380px; border-radius: 22px; padding: 20px;
+  background: linear-gradient(160deg, rgba(255,216,77,.18), rgba(138,125,255,.18)); border: 2px solid rgba(255,216,77,.6);
+}
+.premiumKart .tac { font-size: 54px; }
+.premiumKart ul { list-style: none; text-align: left; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; line-height: 1.4; }

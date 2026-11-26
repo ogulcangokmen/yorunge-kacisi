@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games kimlikleri.
+  Play Console > Play Games Services > Yapılandırma'dan aldığın değerlerle değiştir.
+  game_services_project_id "0" kaldıkça skor tablosu kapalı kalır (oyun yine çalışır).
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false">0</string>
+    <string name="leaderboard_sonsuz" translatable="false">DEGISTIR_SONSUZ_MOD_TABLO_ID</string>
+    <string name="leaderboard_bolum" translatable="false">DEGISTIR_EN_YUKSEK_BOLUM_TABLO_ID</string>
+</resources>

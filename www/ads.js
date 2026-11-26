@@ -1,25 +1,36 @@
-// Reklam katmanı.
-// Telefonda (Capacitor içinde) Google AdMob kullanır.
-// Tarayıcıda test ederken sahte reklam gösterir.
-//
+// =============================================================
+//  Yerel (Android) eklentilere erişim + reklam katmanı
+//  Telefonda (Capacitor içinde) Google AdMob kullanır.
+//  Tarayıcıda test ederken sahte reklam gösterir.
+// =============================================================
+
+const Yerel = {
+  aktif: !!window.Capacitor?.isNativePlatform?.(),
+  // Paketleyici (bundler) kullanmadığımız için eklentilere bu şekilde ulaşıyoruz
+  eklenti(ad) {
+    if (!this.aktif) return null;
+    const C = window.Capacitor;
+    return C.Plugins?.[ad] || (C.registerPlugin ? C.registerPlugin(ad) : null);
+  }
+};
+
 // ÖNEMLİ: Aşağıdaki kimlikler Google'ın resmi TEST kimlikleridir.
 // Yayınlamadan önce AdMob panelinden aldığın kendi kimliklerinle değiştir.
-// Kendi reklamına asla kendin tıklama — hesabın kapatılabilir.
-
+// Kendi reklamına asla kendin tıklama, hesabın kapatılabilir.
 const REKLAM_AYAR = {
   odulluId: 'ca-app-pub-3940256099942544/5224354917',   // Ödüllü reklam (TEST)
   gecisId:  'ca-app-pub-3940256099942544/1033173712',   // Geçiş reklamı (TEST)
   testModu: true,                                       // Yayında false yap
-  kacOyundaBirGecis: 3                                  // Her 3 oyunda bir geçiş reklamı
+  kacOyundaBirGecis: 3                                  // Her 3 bölümde bir geçiş reklamı
 };
 
 const Reklam = (() => {
-  const AdMob = window.Capacitor?.Plugins?.AdMob;
-  const yerel = !!(AdMob && window.Capacitor.isNativePlatform?.());
+  const AdMob = Yerel.eklenti('AdMob');
   let hazir = false;
+  let reklamsiz = false;   // "Reklamları kaldır" satın alındıysa true
 
   async function baslat() {
-    if (!yerel) return;
+    if (!AdMob) return;
     try {
       await AdMob.initialize({ initializeForTesting: REKLAM_AYAR.testModu });
       hazir = true;
@@ -34,9 +45,9 @@ const Reklam = (() => {
     });
   }
 
-  // Ödül kazanıldıysa true döner
+  // İsteğe bağlı ödüllü reklam. Ödül kazanıldıysa true döner.
   async function odulluGoster() {
-    if (!yerel || !hazir) { await sahteReklam(); return true; }
+    if (!AdMob || !hazir) { await sahteReklam(); return true; }
     try {
       let odul = false;
       const dinleyici = await AdMob.addListener('onRewardedVideoAdReward', () => { odul = true; });
@@ -47,15 +58,19 @@ const Reklam = (() => {
     } catch (e) { console.warn(e); return false; }
   }
 
+  // Zorunlu geçiş reklamı: reklamsız sürümde hiç gösterilmez
   async function gecisGoster() {
-    if (!yerel || !hazir) return; // tarayıcıda kullanıcıyı yormayalım
+    if (reklamsiz || !AdMob || !hazir) return;
     try {
       await AdMob.prepareInterstitial({ adId: REKLAM_AYAR.gecisId, isTesting: REKLAM_AYAR.testModu });
       await AdMob.showInterstitial();
     } catch (e) { console.warn(e); }
   }
 
-  return { baslat, odulluGoster, gecisGoster, ayar: REKLAM_AYAR };
+  return {
+    baslat, odulluGoster, gecisGoster, ayar: REKLAM_AYAR,
+    set reklamsiz(v) { reklamsiz = !!v; }, get reklamsiz() { return reklamsiz; }
+  };
 })();
 
 Reklam.baslat();
